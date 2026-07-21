@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>K-Mitra — Empowering Farmers</title>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="style.css">
+<script src="index.js"></script>
+
+</head>
+<body>
+
+<!-- ══════════ HEADER ══════════ -->
+<header>
+  <div class="brand">
+    <div class="brand-icon">🌱</div>
+    <div>
+      <h1>K-Mitra</h1>
+      <span>Empowering Farmers</span>
+    </div>
+  </div>
+
+  <!-- Role pill — always visible -->
+  <div class="role-pill">
+    <button class="role-btn active" id="btnBuyer" onclick="switchRole('buyer')">🛒 Buyer</button>
+    <button class="role-btn" id="btnSeller" onclick="switchRole('seller')">📦 Seller</button>
+  </div>
+
+  <div class="header-right">
+    <button class="hbtn hbtn-outline" id="loginBtnHdr" onclick="openModal('loginModal')"><i class="fas fa-sign-in-alt"></i> Login</button>
+    <button class="hbtn hbtn-red" id="logoutBtn" style="display:none;" onclick="logoutUser()"><i class="fas fa-sign-out-alt"></i></button>
+    <span id="userGreeting" style="display:none;color:#a3e635;font-size:0.72rem;font-weight:700;max-width:60px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;"></span>
+    <button class="cart-icon-btn" onclick="toggleCart()">
+      <i class="fas fa-shopping-cart"></i>
+      <span id="cartBadge" class="cart-badge" style="display:none;">0</span>
+    </button>
+  </div>
+</header>
+
+<!-- ══════════ CART PANEL ══════════ -->
+<div id="cartPanel" class="cart-panel">
+  <div class="cart-ph">
+    <h3><i class="fas fa-shopping-cart"></i> Your Cart</h3>
+    <button onclick="toggleCart()" style="background:none;border:none;color:#fff;font-size:1.1rem;cursor:pointer;"><i class="fas fa-times"></i></button>
+  </div>
+  <div id="cartItems" style="flex:1;padding:0.85rem;overflow-y:auto;"></div>
+  <div id="cartFooter" style="padding:0.85rem;border-top:1px solid #e5e7eb;"></div>
+</div>
+
+<!-- ══════════ PRODUCT DETAIL MODAL ══════════ -->
+<div class="pd-overlay" id="pdOverlay" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="pd-modal">
+    <div class="pd-hd">
+      <div>
+        <div id="pdTitle" style="font-weight:800;font-size:0.92rem;color:var(--forest);"></div>
+        <div id="pdSeller" style="font-size:0.65rem;color:#888;margin-top:0.1rem;"></div>
+      </div>
+      <button onclick="document.getElementById('pdOverlay').classList.remove('open')" style="background:none;border:none;cursor:pointer;font-size:1rem;color:#bbb;padding:0;"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="pd-body-inner" id="pdBody"></div>
+  </div>
+</div>
+
+<!-- ══════════ AUTH MODALS ══════════ -->
+<div id="loginModal" class="modal-overlay" onclick="if(event.target===this)closeModal('loginModal')">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+      <h3 style="font-size:1.1rem;font-weight:800;color:var(--forest);">Login to K-Mitra</h3>
+      <button onclick="closeModal('loginModal')" style="background:none;border:none;cursor:pointer;font-size:1rem;color:#aaa;"><i class="fas fa-times"></i></button>
+    </div>
+    <input type="email" id="loginEmail" placeholder="Email address"/>
+    <input type="password" id="loginPassword" placeholder="Password"/>
+    <div style="display:flex;gap:1rem;margin-bottom:0.65rem;font-size:0.8rem;">
+      <label style="display:flex;align-items:center;gap:0.3rem;cursor:pointer;"><input type="radio" name="loginRole" value="buyer" checked/> Buyer</label>
+      <label style="display:flex;align-items:center;gap:0.3rem;cursor:pointer;"><input type="radio" name="loginRole" value="seller"/> Seller</label>
+    </div>
+    <button class="btn btn-green btn-block" onclick="loginUser()"><i class="fas fa-sign-in-alt"></i> Login</button>
+    <p style="text-align:center;font-size:0.76rem;color:#888;margin-top:0.65rem;">No account? <button onclick="closeModal('loginModal');openModal('signupModal')" style="background:none;border:none;color:var(--leaf);font-weight:700;cursor:pointer;">Sign up</button></p>
+  </div>
+</div>
+
+<div id="signupModal" class="modal-overlay" onclick="if(event.target===this)closeModal('signupModal')">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+      <h3 style="font-size:1.1rem;font-weight:800;color:var(--forest);">Create Account</h3>
+      <button onclick="closeModal('signupModal')" style="background:none;border:none;cursor:pointer;font-size:1rem;color:#aaa;"><i class="fas fa-times"></i></button>
+    </div>
+    <input type="text" id="signupName" placeholder="Full Name"/>
+    <input type="email" id="signupEmail" placeholder="Email Address"/>
+    <input type="password" id="signupPassword" placeholder="Create Password"/>
+    <input type="tel" id="signupPhone" placeholder="Mobile Number"/>
+    <select id="signupRole" style="width:100%;padding:0.55rem 0.9rem;border:1.5px solid #e5e7eb;border-radius:10px;font-family:'Mukta',sans-serif;font-size:0.88rem;outline:none;margin-bottom:0.65rem;">
+      <option value="buyer">I am a Buyer</option>
+      <option value="seller">I am a Seller / Farmer</option>
+    </select>
+    <button class="btn btn-green btn-block" onclick="signupUser()"><i class="fas fa-user-plus"></i> Create Account</button>
+    <p style="text-align:center;font-size:0.76rem;color:#888;margin-top:0.65rem;">Have account? <button onclick="closeModal('signupModal');openModal('loginModal')" style="background:none;border:none;color:var(--leaf);font-weight:700;cursor:pointer;">Login</button></p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MAIN CONTENT
+══════════════════════════════════════ -->
+<main>
+
+<!-- ── HOME ── -->
+<section id="sec-home" class="section active">
+  <div class="hero-banner">
+    <div id="heroGreeting" style="font-size:0.8rem;opacity:0.8;">Welcome to K-Mitra</div>
+    <div style="font-size:1.5rem;font-weight:800;margin:0.2rem 0;">Grow Smarter, Sell Better</div>
+    <div style="font-size:0.78rem;opacity:0.8;margin-top:0.2rem;">AI-powered tools for Indian farmers</div>
+    <button class="btn btn-wheat" style="margin-top:0.85rem;" onclick="showSection('crop')"><i class="fas fa-microscope"></i> Analyze Crop Now</button>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="val" style="color:var(--leaf);">15,240</div><div class="lbl">Active Farmers</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--soil);">₹2.4Cr</div><div class="lbl">Products Sold</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--sky);">320+</div><div class="lbl">Districts Covered</div></div>
+    <div class="stat-card"><div class="val" style="color:#a855f7;">98%</div><div class="lbl">Satisfaction</div></div>
+  </div>
+  <div class="section-title"><i class="fas fa-th"></i> Quick Access</div>
+  <div class="quick-actions">
+    <div class="qa-btn" onclick="showSection('shop')"><i class="fas fa-store"></i><span>Shop</span></div>
+    <div class="qa-btn" onclick="showSection('weather')"><i class="fas fa-cloud-sun"></i><span>Weather</span></div>
+    <div class="qa-btn" onclick="showSection('crop')"><i class="fas fa-leaf"></i><span>Crop AI</span></div>
+    <div class="qa-btn" onclick="showSection('market')"><i class="fas fa-chart-line"></i><span>Prices</span></div>
+    <div class="qa-btn" onclick="showSection('learn')"><i class="fas fa-play-circle"></i><span>Learn</span></div>
+    <div class="qa-btn" onclick="showSection('chat')"><i class="fas fa-robot"></i><span>AI Chat</span></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><i class="fas fa-newspaper" style="color:var(--leaf);"></i> Today's Advisory</div>
+    <div class="card-body" style="padding:0.7rem;">
+      <div class="advisory-card"><h4>🌧️ Rain Alert — North India</h4><p>Heavy rainfall expected in Punjab &amp; Haryana over next 3 days. Avoid irrigation; ensure proper field drainage.</p></div>
+      <div class="advisory-card"><h4>🌾 Kharif Season Tip</h4><p>Ideal time to sow Paddy &amp; Maize. Soil moisture adequate across most states. Apply basal dose of NPK.</p></div>
+      <div class="advisory-card"><h4>💰 Onion Prices Rising</h4><p>Onion mandi prices up 18% this week across Maharashtra &amp; UP. Good time to sell stored produce.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SHOP ── -->
+<section id="sec-shop" class="section">
+
+  <!-- BUYER VIEW -->
+  <div class="shop-view active" id="buyerView">
+    <div class="section-title"><i class="fas fa-store"></i> Marketplace</div>
+    <div class="buyer-stats">
+      <div class="bstat"><div class="bv" id="bOrders">0</div><div class="bl">My Orders</div></div>
+      <div class="bstat"><div class="bv" id="bWish" style="color:#e11d48;">0</div><div class="bl">Wishlist</div></div>
+      <div class="bstat"><div class="bv" id="bSaved" style="color:var(--leaf);">₹0</div><div class="bl">Savings</div></div>
+    </div>
+    <div class="filter-tabs" id="filterTabs">
+      <div class="filter-tab active" onclick="filterCat('all',this)">All</div>
+      <div class="filter-tab" onclick="filterCat('seeds',this)">🌱 Seeds</div>
+      <div class="filter-tab" onclick="filterCat('fertilizers',this)">🧪 Fertilizers</div>
+      <div class="filter-tab" onclick="filterCat('tools',this)">🔧 Tools</div>
+      <div class="filter-tab" onclick="filterCat('pesticides',this)">🐛 Pesticides</div>
+      <div class="filter-tab" onclick="filterCat('equipment',this)">⚙️ Equipment</div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem;">
+      <span style="font-size:0.72rem;color:rgba(255,255,255,0.65);" id="prodCount">0 products</span>
+      <select onchange="applySort(this.value)" style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#fff;border-radius:8px;padding:0.22rem 0.5rem;font-family:'Mukta',sans-serif;font-size:0.7rem;outline:none;">
+        <option value="">Sort: Relevance</option>
+        <option value="price-low">Price: Low → High</option>
+        <option value="price-high">Price: High → Low</option>
+        <option value="rating">Top Rated</option>
+        <option value="stock">In Stock First</option>
+      </select>
+    </div>
+    <div class="products-grid" id="productsGrid"></div>
+  </div>
+
+  <!-- SELLER VIEW -->
+  <div class="shop-view" id="sellerView">
+    <div style="background:linear-gradient(135deg,var(--forest),#064e3b);border-radius:var(--r);padding:0.9rem 1.1rem;margin-bottom:0.85rem;display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="color:#fff;font-size:0.95rem;font-weight:800;">📊 Seller Dashboard</div>
+        <div style="color:#86efac;font-size:0.68rem;margin-top:0.1rem;" id="sellerSubtitle">Manage your store</div>
+      </div>
+      <button class="btn btn-wheat btn-sm" onclick="setSellerTab('add')"><i class="fas fa-plus"></i> Add Product</button>
+    </div>
+    <div class="s-tabs">
+      <button class="s-tab active" id="st-overview" onclick="setSellerTab('overview')"><i class="fas fa-chart-pie"></i> Overview</button>
+      <button class="s-tab" id="st-products" onclick="setSellerTab('products')"><i class="fas fa-boxes"></i> Products</button>
+      <button class="s-tab" id="st-orders" onclick="setSellerTab('orders')"><i class="fas fa-truck"></i> Orders</button>
+      <button class="s-tab" id="st-add" onclick="setSellerTab('add')"><i class="fas fa-plus-circle"></i> Add</button>
+    </div>
+
+    <!-- Overview -->
+    <div class="s-panel active" id="sp-overview">
+      <div class="s-analytics">
+        <div class="s-ac"><div class="av" id="sRevenue">₹0</div><div class="al">Total Revenue</div><div class="ac up">↑ 12% this month</div></div>
+        <div class="s-ac amber"><div class="av" id="sOrders">0</div><div class="al">Total Orders</div><div class="ac up">↑ 8 new today</div></div>
+        <div class="s-ac sky"><div class="av" id="sListed">0</div><div class="al">Listed Products</div><div class="ac up">Active listings</div></div>
+        <div class="s-ac red"><div class="av" id="sLowStock">0</div><div class="al">Low Stock</div><div class="ac dn" id="sLowNote">Needs restock</div></div>
+      </div>
+      <div class="chart-card"><h3>📈 Monthly Revenue &amp; Orders</h3><div class="chart-wrap"><canvas id="revChart"></canvas></div></div>
+      <div class="chart-card"><h3>🥧 Sales by Category</h3><div style="height:175px;position:relative;"><canvas id="catChart"></canvas></div></div>
+    </div>
+
+    <!-- Products -->
+    <div class="s-panel" id="sp-products">
+      <div class="s-table-wrap">
+        <div class="s-table-head"><h3>📦 Your Listings</h3><button class="btn btn-green btn-sm" onclick="setSellerTab('add')"><i class="fas fa-plus"></i> Add</button></div>
+        <div style="overflow-x:auto;"><table class="s-tbl"><thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Status</th><th>Sales</th><th>Rating</th><th>Edit</th></tr></thead><tbody id="sellerTbody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- Orders -->
+    <div class="s-panel" id="sp-orders">
+      <div id="sellerOrdersEl"></div>
+    </div>
+
+    <!-- Add Product -->
+    <div class="s-panel" id="sp-add">
+      <div class="add-form">
+        <div class="add-form-hd"><h3>➕ List a New Product</h3></div>
+        <div class="add-form-bd">
+          <div class="fg"><label class="fl">Product Name *</label><input class="fi" id="np-name" placeholder="e.g. Hybrid Wheat Seeds 5kg"/></div>
+          <div class="fg"><label class="fl">Description *</label><textarea class="fi" id="np-desc" style="resize:vertical;min-height:60px;" placeholder="Quality, origin, usage…"></textarea></div>
+          <div class="form-2col">
+            <div class="fg"><label class="fl">Category *</label><select class="fi" id="np-cat"><option value="seeds">🌱 Seeds</option><option value="fertilizers">🧪 Fertilizers</option><option value="tools">🔧 Tools</option><option value="pesticides">🐛 Pesticides</option><option value="equipment">⚙️ Equipment</option></select></div>
+            <div class="fg"><label class="fl">Platform</label><select class="fi" id="np-platform"><option value="kmitra">K-Mitra Direct</option><option value="amazon">Amazon</option><option value="flipkart">Flipkart</option><option value="indiamart">IndiaMart</option></select></div>
+          </div>
+          <div class="form-2col">
+            <div class="fg"><label class="fl">Selling Price (₹) *</label><input class="fi" type="number" id="np-price" placeholder="e.g. 450" min="1"/></div>
+            <div class="fg"><label class="fl">MRP (₹)</label><input class="fi" type="number" id="np-mrp" placeholder="e.g. 550"/></div>
+          </div>
+          <div class="form-2col">
+            <div class="fg"><label class="fl">Stock Qty *</label><input class="fi" type="number" id="np-stock" placeholder="e.g. 100" min="0"/></div>
+            <div class="fg"><label class="fl">Unit</label><select class="fi" id="np-unit"><option value="kg">kg</option><option value="units">Units</option><option value="litre">Litre</option><option value="pack">Pack</option><option value="bag">Bag</option></select></div>
+          </div>
+          <div class="fg"><label class="fl">Product Emoji</label><div class="emoji-grid" id="emojiPicker"></div></div>
+          <button class="btn btn-green btn-block" style="margin-top:0.75rem;padding:0.62rem;" onclick="addNewProduct()"><i class="fas fa-store"></i> List on K-Mitra</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── WEATHER ── -->
+<section id="sec-weather" class="section">
+  <div class="section-title"><i class="fas fa-cloud-sun"></i> Weather Forecast</div>
+  <div style="display:flex;gap:0.5rem;margin-bottom:0.85rem;">
+    <input type="text" id="cityInput" class="styled-input" style="margin:0;flex:1;" placeholder="Enter city name…" onkeypress="if(event.key==='Enter')fetchWeather()"/>
+    <button class="btn btn-green" onclick="fetchWeather()"><i class="fas fa-search"></i></button>
+  </div>
+  <div id="weatherContent">
+    <div style="text-align:center;padding:2.5rem;color:rgba(255,255,255,0.6);">
+      <i class="fas fa-cloud-sun" style="font-size:2.5rem;margin-bottom:0.65rem;display:block;opacity:0.4;"></i>
+      Enter a city to see weather forecast
+    </div>
+  </div>
+</section>
+
+<!-- ── CROP ANALYZER ── -->
+<section id="sec-crop" class="section">
+  <div class="section-title"><i class="fas fa-microscope"></i> AI Crop Analyzer</div>
+  <div class="card">
+    <div class="card-body">
+      <div class="upload-zone" id="uploadZone" onclick="document.getElementById('cropInput').click()"
+        ondragover="event.preventDefault();this.classList.add('dragover')"
+        ondragleave="this.classList.remove('dragover')"
+        ondrop="handleDrop(event)">
+        <i class="fas fa-cloud-upload-alt"></i>
+        <div style="font-size:0.95rem;font-weight:700;margin-bottom:0.25rem;">Upload Crop Image</div>
+        <div style="font-size:0.76rem;opacity:0.7;">Tap to choose or drag &amp; drop</div>
+        <div style="font-size:0.68rem;opacity:0.5;margin-top:0.25rem;">JPG, PNG, WEBP — Max 10MB</div>
+      </div>
+      <input type="file" id="cropInput" accept="image/*" style="display:none;" onchange="handleCropUpload(this)"/>
+      <div id="cropPreviewSection" style="display:none;margin-top:0.85rem;">
+        <img id="cropPreviewImg" src="" alt="Crop" style="max-width:100%;border-radius:var(--r);display:block;max-height:230px;object-fit:cover;margin:0 auto;"/>
+        <button class="btn btn-green btn-block" style="margin-top:0.65rem;" onclick="analyzeCrop()"><i class="fas fa-magic"></i> Analyze with AI</button>
+      </div>
+    </div>
+  </div>
+  <div class="analysis-result card" id="analysisResult">
+    <div class="card-header"><i class="fas fa-flask"></i> AI Analysis Result</div>
+    <div class="card-body" id="analysisBody"></div>
+  </div>
+</section>
+
+<!-- ── MARKET PRICES ── -->
+<section id="sec-market" class="section">
+  <div class="section-title"><i class="fas fa-chart-line"></i> Mandi Market Prices</div>
+  <div class="card">
+    <div class="card-body">
+      <div class="market-filters">
+        <select id="stateFilter" onchange="filterMarket()" class="market-filters select">
+          <option value="">All States</option>
+          <option>Punjab</option><option>Haryana</option><option>Uttar Pradesh</option>
+          <option>Maharashtra</option><option>Madhya Pradesh</option><option>Rajasthan</option>
+          <option>Bihar</option><option>West Bengal</option><option>Gujarat</option><option>Karnataka</option>
+        </select>
+        <select id="commodityFilter" onchange="filterMarket()">
+          <option value="">All Commodities</option>
+          <option>Wheat</option><option>Rice/Paddy</option><option>Maize</option><option>Onion</option>
+          <option>Potato</option><option>Tomato</option><option>Soybean</option><option>Cotton</option>
+          <option>Sugarcane</option><option>Mustard</option>
+        </select>
+      </div>
+      <input type="text" id="marketSearch" class="styled-input" placeholder="Search commodity, district…" oninput="filterMarket()"/>
+      <div style="overflow-x:auto;">
+        <table class="price-table">
+          <thead><tr><th>Commodity</th><th>State</th><th>District</th><th>Min (₹/q)</th><th>Max</th><th>Modal</th><th>Trend</th></tr></thead>
+          <tbody id="marketTbody"></tbody>
+        </table>
+      </div>
+      <p style="font-size:0.65rem;color:#999;margin-top:0.65rem;text-align:center;">Data sourced from Agmarknet (data.gov.in) — Updated daily</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── LEARNING ── -->
+<section id="sec-learn" class="section">
+  <div class="section-title"><i class="fas fa-graduation-cap"></i> Farmer Education</div>
+  <div class="card" style="margin-bottom:0.85rem;">
+    <div class="card-body">
+      <div style="display:flex;gap:0.5rem;">
+        <input type="text" id="ytSearch" class="styled-input" style="margin:0;flex:1;" placeholder="Search farming videos…" onkeypress="if(event.key==='Enter')searchYT()"/>
+        <button class="btn btn-green" onclick="searchYT()"><i class="fas fa-search"></i></button>
+      </div>
+    </div>
+  </div>
+  <div id="ytResults" style="margin-bottom:0.85rem;"></div>
+  <div class="section-title" style="font-size:0.95rem;"><i class="fas fa-play-circle"></i> Featured Videos</div>
+  <div id="featuredVideos"></div>
+  <div class="section-title" style="font-size:0.95rem;margin-top:0.85rem;"><i class="fas fa-file-invoice-dollar"></i> Government Schemes</div>
+  <div id="schemesContainer"></div>
+  <div class="section-title" style="font-size:0.95rem;margin-top:0.85rem;"><i class="fas fa-book-open"></i> Agricultural Guides</div>
+  <div class="card">
+    <div class="card-body" style="display:flex;flex-direction:column;gap:0.65rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div><div style="font-weight:700;font-size:0.85rem;">Soil Health Management</div><div style="font-size:0.7rem;color:#666;">Improve soil fertility with modern techniques</div></div>
+        <a href="https://soilhealth.dac.gov.in/" target="_blank" class="btn btn-green btn-sm">Read <i class="fas fa-external-link-alt"></i></a>
+      </div>
+      <hr style="border-color:#f0f0f0;"/>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div><div style="font-weight:700;font-size:0.85rem;">Pest Control Handbook</div><div style="font-size:0.7rem;color:#666;">Organic solutions for common crop pests</div></div>
+        <a href="https://www.ncipm.org.in/" target="_blank" class="btn btn-green btn-sm">View <i class="fas fa-external-link-alt"></i></a>
+      </div>
+      <hr style="border-color:#f0f0f0;"/>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div><div style="font-weight:700;font-size:0.85rem;">National Agriculture Portal</div><div style="font-size:0.7rem;color:#666;">Latest farming news &amp; advisories</div></div>
+        <a href="https://farmer.gov.in/" target="_blank" class="btn btn-green btn-sm">Visit <i class="fas fa-external-link-alt"></i></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CHATBOT ── -->
+<section id="sec-chat" class="section">
+  <div class="section-title"><i class="fas fa-robot"></i> Kisan AI Assistant</div>
+  <div class="chat-window">
+    <div class="chat-hd">
+      <div class="bot-av">🤖</div>
+      <div><div style="font-weight:700;font-size:0.9rem;">Kisan Mitra Bot</div><div style="font-size:0.65rem;opacity:0.8;">AI-powered farming assistant</div></div>
+      <div class="chat-status"></div>
+    </div>
+    <div class="quick-qs">
+      <span class="qq" onclick="sendQ('What crops to grow in June?')">June crops?</span>
+      <span class="qq" onclick="sendQ('How to treat leaf spot disease?')">Leaf disease</span>
+      <span class="qq" onclick="sendQ('Best fertilizer for wheat?')">Wheat fertilizer</span>
+      <span class="qq" onclick="sendQ('How to apply for PM-KISAN?')">PM-KISAN</span>
+      <span class="qq" onclick="sendQ('What is drip irrigation?')">Drip irrigation</span>
+    </div>
+    <div class="chat-msgs" id="chatMsgs"></div>
+    <div class="chat-inp-row">
+      <input type="text" id="chatInput" placeholder="Ask anything about farming…" onkeypress="if(event.key==='Enter')sendChat()"/>
+      <button class="btn btn-green btn-sm" onclick="sendChat()"><i class="fas fa-paper-plane"></i></button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ══════════ BOTTOM NAV ══════════ -->
+<nav class="bnav">
+  <button class="ni active" id="nav-home" onclick="showSection('home')"><i class="fas fa-home"></i><span>Home</span></button>
+  <button class="ni" id="nav-shop" onclick="showSection('shop')"><i class="fas fa-store"></i><span>Shop</span></button>
+  <button class="ni" id="nav-weather" onclick="showSection('weather')"><i class="fas fa-cloud-sun"></i><span>Weather</span></button>
+  <button class="ni" id="nav-crop" onclick="showSection('crop')"><i class="fas fa-leaf"></i><span>Crop AI</span></button>
+  <button class="ni" id="nav-market" onclick="showSection('market')"><i class="fas fa-chart-line"></i><span>Prices</span></button>
+  <button class="ni" id="nav-learn" onclick="showSection('learn')"><i class="fas fa-graduation-cap"></i><span>Learn</span></button>
+  <button class="ni" id="nav-chat" onclick="showSection('chat')"><i class="fas fa-robot"></i><span>Chat</span></button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+</body>
+</html>

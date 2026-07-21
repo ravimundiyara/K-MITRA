@@ -1,0 +1,12 @@
+{
+  "crops": [
+    { "id": 1, "name": "Wheat", "info": "Wheat requires moderate watering." },
+    { "id": 2, "name": "Rice", "info": "Needs flooded fields to grow well." }
+  ],
+  "learning": [
+    { "id": 1, "title": "Soil Types", "content": "Sandy, Clay, and Loam." }
+  ],
+  "shop": [
+    { "id": 1, "item": "Fertilizer A", "price": "₹250" }
+  ]
+}
